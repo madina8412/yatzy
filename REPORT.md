@@ -16,8 +16,15 @@ each phase asks you to note down.
 
 <!--
 Phase 1. The code as you got it: the four layers (scoring, dice, state, user interface) and where in the code each
-one is, the smells you found (by name, with the line), what makes the code hard to test, and
-the bugs you found by playing and by reading.
+one is, the smells you found (by name, with the line), what makes the code hard to test,
+
+The bugs we found by playing and by reading:
+•    One pair: Två lika. Högsta paret ska räknas. Koden väljer lägsta paret om det finns flera.
+•    Two pairs: Två olika par. Koden kan felaktigt räkna fyra lika som två par.
+•    Full House: Tre lika + två andra lika. Koden godkänner felaktigt även fem lika.
+•    Bonus: Minst 63 poäng i övre delen ger 50 bonuspoäng. Koden kräver mer än 63. 
+•    Maximize window: När fönstret maximeras syns bara poängtabellen enligt min observation.
+
 -->
 
 ## How we worked
