@@ -25,8 +25,38 @@ The bugs we found by playing and by reading:
 •    Bonus: Minst 63 poäng i övre delen ger 50 bonuspoäng. Koden kräver mer än 63. 
 •    Maximize window: När fönstret maximeras syns bara poängtabellen enligt min observation.
 
--->
+## What we found
 
+## Smells i `app.py`
+
+1. **Mysterious Name** (`__init__` rad 98–103, `calc` rad 177, `action_score` rad 238, `show` rad 286)
+   Variabler som `d`, `h`, `r`, `sc`, `c` och `u` går inte att förstå utan att läsa hela koden. `p` används till två olika saker: en lista med par i `calc` (Two pairs) och poäng i `action_score` och `show`.
+
+2. **Long Method** (`action_score` rad 238–281, `show` rad 286–342)
+   De gör för många saker på en gång. `show` ritar tärningar, fyller tabellen och skriver texter. `action_score` kollar rad, räknar poäng, startar ny runda och avslutar spelet. Båda har `# noqa: C901` (rad 238 och 286), så varningen om komplexitet har bara tystats.
+
+3. **Switch Statements** (`calc`, rad 177–236)
+   En lång if/elif med en gren per kategori. Kommer det en ny kategori får man klistra in en gren till.
+
+4. **Duplicated Code** (`action_score` rad 279–280, `show` rad 325–327, `old_bonus` rad 344–348)
+   Bonusen räknas ut på tre ställen. De är dessutom oense: `old_bonus` använder `>= 63` och de andra `> 63`. Även `[0, 0, 0, 0, 0]` och `[False, ...]` står på rad 100–101, 137–138 och 268–269.
+
+5. **Magic Number** (`15` rad 154, 271 och 331, `3` rad 168, 251 och 318, `63` rad 279, 324, 325 och 348, `50` rad 235, 280, 327 och 348, `17` rad 245)
+   Siffrorna står direkt i koden utan förklaring, och flera av dem på flera ställen.
+
+6. **Dead Code** (`old_bonus`, rad 344–348)
+   Metoden används ingenstans.
+
+7. **Fragile mapping** (`action_score`, rad 245 och 250)
+   `row - 2` och `row == 17` funkar bara så länge tabellen ser exakt ut som nu. Lägger man till en rad går det sönder.
+
+## Varför koden är svår att testa
+
+- `calc` (rad 177) ligger inne i `YatzyApp`, så man måste starta hela appen för att testa en poängregel, fast `calc` inte använder något från appen.
+- `show` och `action_score` blandar spelregler med gränssnitt. Det går inte att testa att spelet tar slut utan att gränssnittet startar.
+- `action_roll` använder `random.randint` direkt (rad 158), så man kan inte bestämma vilka tärningar som kommer upp i ett test.
+- Spelets tillstånd (`self.d`, `self.sc` med flera, rad 98–103) sitter i appen, så man kan inte skapa ett spel i ett visst läge utan den.
+- Bonusen finns på tre ställen, så ett test på ett av dem säger inget om de andra.
 ## How we worked
 
 <!--
