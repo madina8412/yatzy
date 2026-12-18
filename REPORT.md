@@ -1,4 +1,4 @@
-# Assignment 2: *the name of your group*
+# Assignment 2: *group 10*
 
 <!--
 The group's report: 1–2 pages, in your own words. Keep the headings, and replace each comment with your text.
@@ -8,9 +8,9 @@ each phase asks you to note down.
 
 | Member | Part |
 |---|---|
-| *name* | *scoring, game or app* |
-| *name* | |
-| *name* | |
+| Madina | *scoring, game or app* |
+| Safa | |
+| Ansa | |
 
 ## What we found
 
