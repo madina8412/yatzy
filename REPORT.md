@@ -16,15 +16,23 @@ each phase asks you to note down.
 
 <!--
 Phase 1. The code as you got it: the four layers (scoring, dice, state, user interface) and where in the code each
-one is, the smells you found (by name, with the line), what makes the code hard to test,
+one is, the smells you found (by name, with the line), what makes the code hard to test, the bugs I found by playing and by reading.
 
-The bugs we found by playing and by reading:
+## The four layers in app.py
+• Scoring: cats (lines 13–28), calc() (lines 177–236) and bonus calculations. Contains the scoring categories and rules.
+• Dice: action_roll() (lines 149–164). Rolls the dice using random.randint(1, 6).
+• Game state: __init__() (lines 98–103). Stores the dice, held dice, remaining rolls, scorecard, turn and message.
+• User interface: compose() (lines 107–117), on_mount() (lines 119–134), show() (lines 286–342) and the Textual bindings. Displays the game
+and handles user interaction.
+
+## The bugs we found by playing and by reading:
 •    One pair: Två lika. Högsta paret ska räknas. Koden väljer lägsta paret om det finns flera.
 •    Two pairs: Två olika par. Koden kan felaktigt räkna fyra lika som två par.
 •    Full House: Tre lika + två andra lika. Koden godkänner felaktigt även fem lika.
 •    Bonus: Minst 63 poäng i övre delen ger 50 bonuspoäng. Koden kräver mer än 63. 
 •    Maximize window: När fönstret maximeras syns bara poängtabellen enligt min observation.
 
+## What we found
 
 ## Smells i `app.py`
 
@@ -56,9 +64,6 @@ The bugs we found by playing and by reading:
 - `action_roll` använder `random.randint` direkt (rad 158), så man kan inte bestämma vilka tärningar som kommer upp i ett test.
 - Spelets tillstånd (`self.d`, `self.sc` med flera, rad 98–103) sitter i appen, så man kan inte skapa ett spel i ett visst läge utan den.
 - Bonusen finns på tre ställen, så ett test på ett av dem säger inget om de andra.
--->
-
-
 ## How we worked
 
 <!--
