@@ -1,6 +1,6 @@
 """Characterisation tests: what the game does today, bugs and all, through its user interface."""
 
-from helper import choose, roll
+from helper import choose, hold, roll
 
 
 def test_a_roll_scored_as_chance(play):
@@ -56,3 +56,10 @@ def test_same_category_twice(play):
 def test_score_before_roll(play):
     screen = play([1, 2, 3, 4, 5], choose("Chance"))
     assert screen.scores["Chance"] == ""
+    
+def test_hold_dice(play):
+    screen = play(
+        [1, 2, 3, 4, 5, 6, 6, 6],
+        roll() + hold(1, 2) + roll()
+    )
+    assert screen.dice[:2] == [1, 2]
