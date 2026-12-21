@@ -44,3 +44,11 @@ def test_bonus_at_exactly_63(play):
         + roll() + choose("Fives")
         + roll() + choose("Sixes")
     )
+    
+def test_same_category_twice(play):
+    screen = play(
+        [1, 2, 3, 4, 5, 6, 6, 6, 6, 6],
+        roll() + choose("Chance")
+        + roll() + choose("Chance")
+    )
+    assert screen.scores["Chance"] == "15"
