@@ -52,3 +52,7 @@ def test_same_category_twice(play):
         + roll() + choose("Chance")
     )
     assert screen.scores["Chance"] == "15"
+    
+def test_score_before_roll(play):
+    screen = play([1, 2, 3, 4, 5], choose("Chance"))
+    assert screen.scores["Chance"] == ""
