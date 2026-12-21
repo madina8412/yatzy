@@ -26,3 +26,21 @@ def test_full_house(play):
 def test_yatzy(play):
     screen = play([5, 5, 5, 5, 5], roll() + choose("Yatzy"))
     assert screen.scores["Yatzy"] == "50"
+
+def test_bonus_at_exactly_63(play):
+    screen = play(
+        [
+            1, 1, 1, 2, 2,
+            2, 2, 2, 1, 1,
+            3, 3, 3, 1, 1,
+            4, 4, 4, 1, 1,
+            5, 5, 5, 1, 1,
+            6, 6, 6, 1, 1,
+        ],
+        roll() + choose("Ones")
+        + roll() + choose("Twos")
+        + roll() + choose("Threes")
+        + roll() + choose("Fours")
+        + roll() + choose("Fives")
+        + roll() + choose("Sixes")
+    )
