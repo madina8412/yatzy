@@ -32,7 +32,6 @@ and handles user interaction.
 •    Bonus: Minst 63 poäng i övre delen ger 50 bonuspoäng. Koden kräver mer än 63. 
 •    Maximize window: När fönstret maximeras syns bara poängtabellen enligt min observation.
 
-## What we found
 
 ## Smells i `app.py`
 
@@ -64,6 +63,8 @@ and handles user interaction.
 - `action_roll` använder `random.randint` direkt (rad 158), så man kan inte bestämma vilka tärningar som kommer upp i ett test.
 - Spelets tillstånd (`self.d`, `self.sc` med flera, rad 98–103) sitter i appen, så man kan inte skapa ett spel i ett visst läge utan den.
 - Bonusen finns på tre ställen, så ett test på ett av dem säger inget om de andra.
+-->
+
 ## How we worked
 
 <!--
