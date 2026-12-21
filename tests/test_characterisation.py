@@ -10,3 +10,7 @@ def test_a_roll_scored_as_chance(play):
     assert screen.scores["Total"] == "15"
     assert screen.status == "Chance: 15 points."
     assert "Round 2 of 15" in screen.info
+    
+def test_one_pair(play):
+    screen = play([2, 2, 5, 5, 6], roll() + choose("One pair"))
+    assert screen.scores["One pair"] == "4"
