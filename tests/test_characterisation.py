@@ -18,3 +18,8 @@ def test_one_pair(play):
 def test_two_pairs(play):
     screen = play([4, 4, 4, 4, 2], roll() + choose("Two pairs"))
     assert screen.scores["Two pairs"] == "16"
+
+def test_full_house(play):
+    screen = play([3, 3, 3, 3, 3], roll() + choose("Full house"))
+    assert screen.scores["Full house"] == "15"
+
