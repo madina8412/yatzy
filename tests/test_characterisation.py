@@ -23,3 +23,6 @@ def test_full_house(play):
     screen = play([3, 3, 3, 3, 3], roll() + choose("Full house"))
     assert screen.scores["Full house"] == "15"
 
+def test_yatzy(play):
+    screen = play([5, 5, 5, 5, 5], roll() + choose("Yatzy"))
+    assert screen.scores["Yatzy"] == "50"
