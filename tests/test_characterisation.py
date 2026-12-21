@@ -63,3 +63,11 @@ def test_hold_dice(play):
         roll() + hold(1, 2) + roll()
     )
     assert screen.dice[:2] == [1, 2]
+
+def test_three_rolls(play):
+    screen = play(
+        [1, 1, 1, 1, 1, 2, 2, 2, 2, 2,
+         2, 2, 2, 2, 2],
+        roll() + roll() + roll() + roll()
+    )
+    assert screen.dice == [2, 2, 2, 2, 2]
