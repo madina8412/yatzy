@@ -14,3 +14,7 @@ def test_a_roll_scored_as_chance(play):
 def test_one_pair(play):
     screen = play([2, 2, 5, 5, 6], roll() + choose("One pair"))
     assert screen.scores["One pair"] == "4"
+    
+def test_two_pairs(play):
+    screen = play([4, 4, 4, 4, 2], roll() + choose("Two pairs"))
+    assert screen.scores["Two pairs"] == "16"
