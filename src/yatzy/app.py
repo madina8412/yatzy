@@ -1,7 +1,5 @@
 """Yatzy in the terminal."""
 
-import random
-
 from rich.text import Text
 from textual.app import App, ComposeResult
 from textual.binding import Binding
@@ -9,6 +7,7 @@ from textual.containers import Horizontal, Vertical
 from textual.screen import ModalScreen
 from textual.widgets import DataTable, Footer, Header, Static
 
+from .game import Game
 from .scoring import cats, score
 
 # pips for each side of the die, row by row
@@ -80,11 +79,7 @@ class YatzyApp(App):
 
     def __init__(self):
         super().__init__()
-        self.d = [0, 0, 0, 0, 0]
-        self.h = [False, False, False, False, False]
-        self.r = 3
-        self.sc = {}
-        self.turn = 1
+        self.game = Game()
         self.msg = ""
 
     def compose(self) -> ComposeResult:
@@ -117,11 +112,7 @@ class YatzyApp(App):
         self.show()
 
     def new_game(self):
-        self.d = [0, 0, 0, 0, 0]
-        self.h = [False, False, False, False, False]
-        self.r = 3
-        self.sc = {}
-        self.turn = 1
+        self.game.reset()
         self.msg = "A new game. Press space to roll the dice."
         self.query_one(DataTable).move_cursor(row=0)
         self.show()
@@ -130,37 +121,36 @@ class YatzyApp(App):
         self.new_game()
 
     def action_roll(self):
-        if self.r == 0:
+        result = self.game.roll()
+
+        if result == "no_rolls":
             self.msg = "No rolls left: choose a category and press enter."
-            self.show()
+        elif result == "game_over":
             return
-        if self.turn > 15:
-            return
-        for i in range(5):
-            if not self.h[i]:
-                self.d[i] = random.randint(1, 6)
-        self.r = self.r - 1
-        if self.r == 0:
-            self.msg = "Choose a category and press enter."
+        elif result == "rolled":
+            if self.game.r == 0:
+                self.msg = "Choose a category and press enter."
         else:
             self.msg = "Hold dice with 1-5 and roll again, or score."
+
         self.show()
 
     def action_hold(self, i):
-        # you can only hold after the first roll
-        if self.r == 3:
+        result = self.game.hold(i)
+
+        if result == "roll_first":
             self.msg = "Roll the dice first."
-        elif self.r == 0:
+        elif result == "no_rolls":
             self.msg = "No rolls left: choose a category."
-        else:
-            self.h[i] = not self.h[i]
+        elif result == "held":
             self.msg = ""
+
         self.show()
 
-    def action_score(self):  # noqa: C901
+    def action_score(self):
         t = self.query_one(DataTable)
-        c = cats[0]
         row = t.cursor_row
+
         # the rows Sum and Bonus are between the sections
         if row < 6:
             c = cats[row]
@@ -170,37 +160,29 @@ class YatzyApp(App):
             return
         else:
             c = cats[row - 2]
-        if self.r == 3:
+
+        result = self.game.score_category(c)
+
+        if result == "roll_first":
             self.msg = "Roll the dice first."
             self.show()
             return
-        if c in self.sc:
+
+        if result == "already_used":
             self.msg = c + " is already used. Choose another category."
             self.show()
             return
-        p = score(c, self.d)
-        self.sc[c] = p
-        if p == 0:
+
+        if result == 0:
             self.msg = c + ": 0 points. A sacrifice."
         else:
-            self.msg = c + ": " + str(p) + " points."
-        # new turn
-        self.turn = self.turn + 1
-        self.r = 3
-        self.h = [False, False, False, False, False]
-        self.d = [0, 0, 0, 0, 0]
+            self.msg = c + ": " + str(result) + " points."
+
         self.show()
-        if self.turn > 15:
-            u = 0
-            for x in cats[:6]:
-                u = u + self.sc[x]
-            tot = 0
-            for x in self.sc:
-                tot = tot + self.sc[x]
-            # bonus if 63 or more
-            if u > 63:
-                tot = tot + 50
-            self.push_screen(EndScreen(tot, u, u > 63))
+
+        if self.game.game_over():
+            total, upper, bonus = self.game.final_score()
+            self.push_screen(EndScreen(total, upper, bonus))
 
     def on_data_table_row_selected(self, event):
         self.action_score()
@@ -209,36 +191,36 @@ class YatzyApp(App):
         for i in range(5):
             w = self.query_one("#die" + str(i), Static)
             txt = Text()
-            if self.h[i]:
+            if self.game.h[i]:
                 st = "bold yellow"
-            elif self.d[i] == 0:
+            elif self.game.d[i] == 0:
                 st = "grey50"
             else:
                 st = "bold white"
             txt.append("╭─────────╮\n", style=st)
-            for line in faces[self.d[i]]:
+            for line in faces[self.game.d[i]]:
                 txt.append("│" + line + "│\n", style=st)
             txt.append("╰─────────╯\n", style=st)
-            if self.h[i]:
+            if self.game.h[i]:
                 txt.append("   HELD    ", style="bold black on yellow")
             else:
                 txt.append("     " + str(i + 1) + "     ", style="grey50")
             w.update(txt)
-            w.set_class(self.h[i], "held")
+            w.set_class(self.game.h[i], "held")
         t = self.query_one(DataTable)
         u = 0
         tot = 0
         for c in cats:
-            if c in self.sc:
-                t.update_cell(c, "score", Text(str(self.sc[c]), style="bold"))
+            if c in self.game.sc:
+                t.update_cell(c, "score", Text(str(self.game.sc[c]), style="bold"))
                 t.update_cell(c, "possible", "")
-                tot = tot + self.sc[c]
+                tot = tot + self.game.sc[c]
                 if c in cats[:6]:
-                    u = u + self.sc[c]
+                    u = u + self.game.sc[c]
             else:
                 t.update_cell(c, "score", "")
-                if self.r < 3:
-                    p = score(c, self.d)
+                if self.game.r < 3:
+                    p = score(c, self.game.d)
                     t.update_cell(c, "possible", Text(str(p), style="green" if p > 0 else "grey50"))
                 else:
                     t.update_cell(c, "possible", "")
@@ -250,15 +232,15 @@ class YatzyApp(App):
         else:
             t.update_cell("Bonus", "score", "")
         t.update_cell("Total", "score", Text(str(tot), style="bold yellow"))
-        if self.turn > 15:
+        if self.game.turn > 15:
             info = "Game over"
         else:
             info = (
                 "Round "
-                + str(self.turn)
+                + str(self.game.turn)
                 + " of 15     Rolls "
-                + "● " * self.r
-                + "○ " * (3 - self.r)
+                + "● " * self.game.r
+                + "○ " * (3 - self.game.r)
             )
         self.query_one("#info", Static).update(info)
         self.query_one("#status", Static).update(self.msg)
@@ -266,5 +248,5 @@ class YatzyApp(App):
     def old_bonus(self):
         u = 0
         for c in cats[:6]:
-            u = u + self.sc.get(c, 0)
+            u = u + self.game.sc.get(c, 0)
         return u >= 63 and 50 or 0
