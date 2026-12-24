@@ -4,7 +4,8 @@ from .scoring import cats, score
 
 
 class Game:
-    def __init__(self):
+    def __init__(self, rng=random):
+        self.rng = rng
         self.d = [0, 0, 0, 0, 0]
         self.h = [False, False, False, False, False]
         self.r = 3
@@ -27,7 +28,7 @@ class Game:
 
         for i in range(5):
             if not self.h[i]:
-                self.d[i] = random.randint(1, 6)
+                self.d[i] = self.rng.randint(1, 6)
 
         self.r -= 1
         return "rolled"
@@ -62,7 +63,7 @@ class Game:
         return self.turn > 15
 
     def final_score(self):
-        upper = sum(self.sc[c] for c in cats[:6])
+        upper = sum(self.sc.get(c, 0) for c in cats[:6])
         total = sum(self.sc.values())
         bonus = upper > 63
 
