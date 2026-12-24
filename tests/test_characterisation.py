@@ -14,17 +14,17 @@ def test_a_roll_scored_as_chance(play):
 
 def test_one_pair(play):
     screen = play([2, 2, 5, 5, 6], roll() + choose("One pair"))
-    assert screen.scores["One pair"] == "4"
+    assert screen.scores["One pair"] == "10"
 
 
 def test_two_pairs(play):
     screen = play([4, 4, 4, 4, 2], roll() + choose("Two pairs"))
-    assert screen.scores["Two pairs"] == "16"
+    assert screen.scores["Two pairs"] == "0"
 
 
 def test_full_house(play):
     screen = play([3, 3, 3, 3, 3], roll() + choose("Full house"))
-    assert screen.scores["Full house"] == "15"
+    assert screen.scores["Full house"] == "0"
 
 
 def test_yatzy(play):

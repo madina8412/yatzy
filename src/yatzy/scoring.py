@@ -37,7 +37,7 @@ def score(category, dice):  # noqa: C901
     elif category == "Sixes":
         return n[6] * 6
     elif category == "One pair":
-        for v in range(1, 7):
+        for v in range(6, 0, -1):
             if n[v] >= 2:
                 return v * 2
         return 0
@@ -45,8 +45,6 @@ def score(category, dice):  # noqa: C901
         p = []
         for v in range(1, 7):
             if n[v] >= 2:
-                p.append(v)
-            if n[v] >= 4:
                 p.append(v)
         if len(p) >= 2:
             return p[-1] * 2 + p[-2] * 2
@@ -70,7 +68,7 @@ def score(category, dice):  # noqa: C901
             return 20
         return 0
     elif category == "Full house":
-        if 3 in n and 2 in n or 5 in n:
+        if 3 in n and 2 in n:
             return sum(dice)
         return 0
     elif category == "Chance":
