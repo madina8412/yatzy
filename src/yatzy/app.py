@@ -187,7 +187,7 @@ class YatzyApp(App):
     def on_data_table_row_selected(self, event):
         self.action_score()
 
-    def show(self):  # noqa: C901
+    def show_dice(self):
         for i in range(5):
             w = self.query_one("#die" + str(i), Static)
             txt = Text()
@@ -207,16 +207,16 @@ class YatzyApp(App):
                 txt.append("     " + str(i + 1) + "     ", style="grey50")
             w.update(txt)
             w.set_class(self.game.h[i], "held")
+
+    def show(self):  # noqa: C901
+        self.show_dice()
         t = self.query_one(DataTable)
-        u = 0
-        tot = 0
+        total, upper, bonus = self.game.final_score()
+
         for c in cats:
             if c in self.game.sc:
                 t.update_cell(c, "score", Text(str(self.game.sc[c]), style="bold"))
                 t.update_cell(c, "possible", "")
-                tot = tot + self.game.sc[c]
-                if c in cats[:6]:
-                    u = u + self.game.sc[c]
             else:
                 t.update_cell(c, "score", "")
                 if self.game.r < 3:
@@ -224,14 +224,17 @@ class YatzyApp(App):
                     t.update_cell(c, "possible", Text(str(p), style="green" if p > 0 else "grey50"))
                 else:
                     t.update_cell(c, "possible", "")
-        t.update_cell("Sum", "score", Text(str(u), style="bold"))
-        t.update_cell("Sum", "possible", Text(str(u) + "/63", style="grey50"))
-        if u > 63:
+
+        t.update_cell("Sum", "score", Text(str(upper), style="bold"))
+        t.update_cell("Sum", "possible", Text(str(upper) + "/63", style="grey50"))
+
+        if bonus:
             t.update_cell("Bonus", "score", Text("50", style="bold green"))
-            tot = tot + 50
         else:
             t.update_cell("Bonus", "score", "")
-        t.update_cell("Total", "score", Text(str(tot), style="bold yellow"))
+
+        t.update_cell("Total", "score", Text(str(total), style="bold yellow"))
+
         if self.game.turn > 15:
             info = "Game over"
         else:
